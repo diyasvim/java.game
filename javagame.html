@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Java Quest - Learn Java Game</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    color: white;
+
+    background:
+        radial-gradient(circle at top, #54218a, #160b2c 50%, #07040d);
+
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.game {
+    width: 95%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 0 40px;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: clamp(32px, 7vw, 60px);
+    color: #ffca28;
+
+    text-shadow:
+        0 0 10px #ff6d00,
+        0 0 30px #ff6d00;
+}
+
+header p {
+    margin-top: 8px;
+    color: #ddd;
+}
+
+/* =========================
+   TOP STATS
+========================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+
+    border-radius: 15px;
+
+    padding: 12px;
+
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+
+    font-size: 25px;
+
+    color: #ffca28;
+}
+
+/* =========================
+   SCREEN
+========================= */
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* =========================
+   LEVEL SELECT
+========================= */
+
+.level-title {
+    text-align: center;
+    font-size: 35px;
+    margin-bottom: 20px;
+    color: #ffca28;
+}
+
+.level-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
+
+    gap: 15px;
+}
+
+.level-card {
+
+    position: relative;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.12),
+            rgba(255,255,255,0.04)
+        );
+
+    border: 2px solid #6b35a5;
+
+    border-radius: 20px;
+
+    padding: 25px 15px;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+.level-card:hover:not(.locked) {
+    transform: translateY(-7px) scale(1.02);
+
+    border-color: #ffca28;
+
+    box-shadow:
+        0 10px 30px rgba(255,170,0,.2);
+}
+
+.level-card .icon {
+    font-size: 55px;
+    margin-bottom: 10px;
+}
+
+.level-card h3 {
+    color: #ffca28;
+    margin-bottom: 8px;
+}
+
+.level-card p {
+    color: #bbb;
+    font-size: 14px;
+}
+
+.level-card.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lock {
+    position: absolute;
+
+    top: 10px;
+    right: 12px;
+
+    font-size: 22px;
+}
+
+.completed {
+    position: absolute;
+
+    top: 10px;
+    left: 12px;
+
+    font-size: 22px;
+}
+
+/* =========================
+   GAME ARENA
+========================= */
+
+.arena {
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.08),
+            rgba(0,0,0,.35)
+        );
+
+    border: 2px solid #703ba0;
+
+    border-radius: 25px;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+}
+
+.level-info {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.level-info h2 {
+    color: #ffca28;
+}
+
+.level-info p {
+    color: #bbb;
+    margin-top: 5px;
+}
+
+/* =========================
+   CHARACTERS
+========================= */
+
+.characters {
+
+    display: flex;
+
+    justify-content:
+        space-around;
+
+    align-items: center;
+
+    gap: 15px;
+
+    min-height: 300px;
+}
+
+.character {
+    text-align: center;
+    width: 250px;
+}
+
+.emoji {
+
+    font-size: 95px;
+
+    display: inline-block;
+
+    filter:
+        drop-shadow(
+            0 0 15px
+            rgba(255,255,255,.3)
+        );
+}
+
+.player .emoji {
+    animation:
+        float 2s infinite ease-in-out;
+}
+
+.boss .emoji {
+    animation:
+        bossFloat 1.6s infinite ease-in-out;
+}
+
+@keyframes float {
+
+    50% {
+        transform:
+            translateY(-12px)
+            rotate(-3deg);
+    }
+
+}
+
+@keyframes bossFloat {
+
+    50% {
+        transform:
+            translateY(10px)
+            rotate(3deg);
+    }
+
+}
+
+.name {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.vs {
+
+    font-size: 40px;
+
+    color: #ffca28;
+
+    font-weight: bold;
+
+    text-shadow:
+        0 0 15px red;
+}
+
+/* =========================
+   HEALTH
+========================= */
+
+.health-bar {
+
+    height: 22px;
+
+    background: #260d35;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    border: 2px solid #ffffff22;
+}
+
+.health {
+
+    height: 100%;
+
+    width: 100%;
+
+    transition:
+        width .5s ease;
+}
+
+.player-health {
+
+    background:
+        linear-gradient(
+            90deg,
+            #00c853,
+            #69f0ae
+        );
+}
+
+.boss-health {
+
+    background:
+        linear-gradient(
+            90deg,
+            #ff1744,
+            #ff9100
+        );
+}
+
+/* =========================
+   QUESTION
+========================= */
+
+.question-box {
+
+    background:
+        rgba(0,0,0,.35);
+
+    border:
+        1px solid #7139a2;
+
+    border-radius:
+        20px;
+
+    padding:
+        25px;
+}
+
+.question-number {
+
+    color:
+        #bb86fc;
+
+    font-weight:
+        bold;
+
+    margin-bottom:
+        10px;
+}
+
+#question {
+
+    font-size:
+        clamp(20px,4vw,30px);
+
+    line-height:
+        1.4;
+
+    margin-bottom:
+        20px;
+}
+
+.answers {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:
+        12px;
+}
+
+.answer {
+
+    background:
+        #211238;
+
+    color:
+        white;
+
+    border:
+        2px solid #673ab7;
+
+    border-radius:
+        14px;
+
+    padding:
+        16px;
+
+    font-size:
+        17px;
+
+    cursor:
+        pointer;
+
+    text-align:
+        left;
+
+    transition:
+        .2s;
+}
+
+.answer:hover {
+
+    transform:
+        translateY(-3px);
+
+    background:
+        #362052;
+
+    border-color:
+        #bb86fc;
+}
+
+.answer.correct {
+
+    background:
+        #075d35;
+
+    border-color:
+        #00e676;
+}
+
+.answer.wrong {
+
+    background:
+        #68152b;
+
+    border-color:
+        #ff1744;
+}
+
+.answer:disabled {
+    cursor:
+        not-allowed;
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+.message {
+
+    min-height:
+        45px;
+
+    text-align:
+        center;
+
+    margin-top:
+        18px;
+
+    font-size:
+        21px;
+
+    font-weight:
+        bold;
+
+    color:
+        #ffca28;
+}
+
+.combo {
+
+    text-align:
+        center;
+
+    color:
+        #ff9100;
+
+    font-size:
+        23px;
+
+    font-weight:
+        bold;
+}
+
+/* =========================
+   HINT
+========================= */
+
+.hint {
+
+    display:
+        none;
+
+    margin-top:
+        15px;
+
+    background:
+        #0d1117;
+
+    color:
+        #7ee787;
+
+    padding:
+        15px;
+
+    border-radius:
+        12px;
+
+    font-family:
+        Consolas, monospace;
+
+    white-space:
+        pre-wrap;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn {
+
+    border:
+        none;
+
+    border-radius:
+        30px;
+
+    padding:
+        14px 25px;
+
+    font-size:
+        17px;
+
+    font-weight:
+        bold;
+
+    cursor:
+        pointer;
+
+    color:
+        white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ff6f00,
+            #ff1744
+        );
+
+    box-shadow:
+        0 5px 20px
+        rgba(255,70,0,.25);
+
+    transition:
+        .2s;
+}
+
+.btn:hover {
+
+    transform:
+        translateY(-3px);
+}
+
+.back-btn {
+
+    background:
+        #342052;
+
+    margin-bottom:
+        15px;
+}
+
+/* =========================
+   RESULT
+========================= */
+
+.result {
+
+    text-align:
+        center;
+
+    padding:
+        40px 20px;
+}
+
+.result .big {
+
+    font-size:
+        90px;
+}
+
+.result h2 {
+
+    color:
+        #ffca28;
+
+    font-size:
+        38px;
+
+    margin:
+        15px 0;
+}
+
+.result p {
+
+    color:
+        #ccc;
+
+    font-size:
+        18px;
+
+    margin-bottom:
+        20px;
+}
+
+/* =========================
+   PROGRESS
+========================= */
+
+.progress {
+
+    margin-top:
+        15px;
+
+    height:
+        10px;
+
+    background:
+        #291035;
+
+    border-radius:
+        10px;
+
+    overflow:
+        hidden;
+}
+
+.progress-bar {
+
+    height:
+        100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ffca28,
+            #ff6f00
+        );
+
+    width:
+        0%;
+
+    transition:
+        .4s;
+}
+
+/* =========================
+   PARTICLES
+========================= */
+
+.particle {
+
+    position:
+        fixed;
+
+    pointer-events:
+        none;
+
+    font-size:
+        25px;
+
+    z-index:
+        1000;
+
+    animation:
+        particle 1s forwards;
+}
+
+@keyframes particle {
+
+    from {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+    to {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(-120px)
+            scale(1.8);
+    }
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+.attack {
+
+    animation:
+        attack .45s !important;
+}
+
+.hurt {
+
+    animation:
+        hurt .45s !important;
+}
+
+@keyframes attack {
+
+    50% {
+
+        transform:
+            scale(1.3)
+            translateX(30px);
+    }
+}
+
+@keyframes hurt {
+
+    20%,60% {
+        transform:
+            translateX(-15px);
+    }
+
+    40%,80% {
+        transform:
+            translateX(15px);
+    }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:700px) {
+
+    .stats {
+
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .characters {
+
+        min-height:
+            220px;
+    }
+
+    .emoji {
+
+        font-size:
+            65px;
+    }
+
+    .character {
+
+        width:
+            140px;
+    }
+
+    .vs {
+
+        font-size:
+            25px;
+    }
+
+    .answers {
+
+        grid-template-columns:
+            1fr;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="game">
+
+<header>
+
+    <h1>☕ JAVA QUEST</h1>
+
+    <p>
+        Learn Java. Fight bugs. Become a Java Master.
+    </p>
+
+</header>
+
+
+<!-- =========================
+     STATS
+========================= -->
+
+<div class="stats">
+
+    <div class="stat">
+        <strong id="score">0</strong>
+        Score
+    </div>
+
+    <div class="stat">
+        <strong id="xp">0</strong>
+        XP
+    </div>
+
+    <div class="stat">
+        <strong id="level">1</strong>
+        Player Level
+    </div>
+
+    <div class="stat">
+        <strong id="coins">0</strong>
+        🪙 Coins
+    </div>
+
+</div>
+
+
+<!-- =========================
+     LEVEL SELECT
+========================= -->
+
+<section
+    id="levelScreen"
+    class="screen active"
+>
+
+    <h2 class="level-title">
+        🗺️ Choose Your Java Adventure
+    </h2>
+
+    <div
+        class="level-grid"
+        id="levelGrid"
+    ></div>
+
+</section>
+
+
+<!-- =========================
+     GAME SCREEN
+========================= -->
+
+<section
+    id="gameScreen"
+    class="screen"
+>
+
+    <button
+        class="btn back-btn"
+        onclick="showLevels()"
+    >
+        ← Back to Levels
+    </button>
+
+    <div class="arena">
+
+        <div class="level-info">
+
+            <h2 id="levelTitle">
+                Level 1
+            </h2>
+
+            <p id="levelDescription">
+                Learn the basics
+            </p>
+
+            <div class="progress">
+
+                <div
+                    class="progress-bar"
+                    id="progressBar"
+                ></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="characters">
+
+            <!-- PLAYER -->
+
+            <div class="character player">
+
+                <div
+                    class="emoji"
+                    id="playerEmoji"
+                >
+                    🧙‍♂️
+                </div>
+
+                <div class="name">
+                    JAVA HERO
+                </div>
+
+                <div class="health-bar">
+
+                    <div
+                        class="health player-health"
+                        id="playerHealth"
+                    ></div>
+
+                </div>
+
+                <small id="playerHP">
+                    ❤️ 3 / 3 Lives
+                </small>
+
+            </div>
+
+
+            <div class="vs">
+                VS
+            </div>
+
+
+            <!-- BOSS -->
+
+            <div class="character boss">
+
+                <div
+                    class="emoji"
+                    id="bossEmoji"
+                >
+                    👾
+                </div>
+
+                <div
+                    class="name"
+                    id="bossName"
+                >
+                    BUG BOSS
+                </div>
+
+                <div class="health-bar">
+
+                    <div
+                        class="health boss-health"
+                        id="bossHealth"
+                    ></div>
+
+                </div>
+
+                <small id="bossHP">
+                    👾 100 / 100 HP
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUESTION -->
+
+    <div class="question-box">
+
+        <div
+            class="question-number"
+            id="questionNumber"
+        >
+            Question 1 / 10
+        </div>
+
+        <div id="question">
+            Loading...
+        </div>
+
+        <div
+            class="answers"
+            id="answers"
+        ></div>
+
+        <div
+            class="message"
+            id="message"
+        ></div>
+
+        <div
+            class="combo"
+            id="combo"
+        ></div>
+
+        <div
+            class="hint"
+            id="hint"
+        ></div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     RESULT SCREEN
+========================= -->
+
+<section
+    id="resultScreen"
+    class="screen"
+>
+
+    <div class="result">
+
+        <div
+            class="big"
+            id="resultEmoji"
+        >
+            🏆
+        </div>
+
+        <h2 id="resultTitle">
+            Level Complete!
+        </h2>
+
+        <p id="resultText">
+            Great job!
+        </p>
+
+        <button
+            class="btn"
+            onclick="showLevels()"
+        >
+            🗺️ Back to Map
+        </button>
+
+    </div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   LEVEL DATA
+========================================================= */
+
+const levels = [
+
+{
+    title: "Level 1 - Java Rookie",
+    description: "Variables, data types and printing",
+    icon: "☕",
+    boss: "🐛",
+    bossName: "Syntax Bug",
+    questions: [
+
+        {
+            q: "Which keyword declares an integer variable?",
+            a: ["int", "integer", "num", "number"],
+            c: 0,
+            h: "Think about Java's primitive whole-number type.",
+            e: "int is Java's primitive type for whole numbers."
+        },
+
+        {
+            q: "Which method prints text to the console?",
+            a: [
+                "System.out.println()",
+                "console.print()",
+                "print.console()",
+                "Java.print()"
+            ],
+            c: 0,
+            h: "It begins with System.",
+            e: "System.out.println() prints text and moves to a new line."
+        },
+
+        {
+            q: "Which type stores true or false?",
+            a: [
+                "boolean",
+                "truth",
+                "bool",
+                "logic"
+            ],
+            c: 0,
+            h: "It starts with the letter b.",
+            e: "boolean stores either true or false."
+        },
+
+        {
+            q: "Which symbol assigns a value?",
+            a: ["=", "==", "!=", ">="],
+            c: 0,
+            h: "It is a single symbol, not two.",
+            e: "The = operator assigns a value."
+        },
+
+        {
+            q: "What is the result of 10 + 5?",
+            a: ["15", "5", "50", "105"],
+            c: 0,
+            h: "This is normal addition.",
+            e: "10 + 5 equals 15."
+        },
+
+        {
+            q: "Which type stores decimal numbers?",
+            a: ["double", "decimal", "floatNumber", "real"],
+            c: 0,
+            h: "Java has a primitive type commonly used for decimal values.",
+            e: "double stores floating-point decimal values."
+        },
+
+        {
+            q: "Which is a valid Java variable declaration?",
+            a: [
+                "int age = 20;",
+                "age int = 20;",
+                "20 int age;",
+                "int = age 20;"
+            ],
+            c: 0,
+            h: "The order is type, variable name, value.",
+            e: "Java declarations place the type before the variable name."
+        },
+
+        {
+            q: "What does String store?",
+            a: [
+                "Text",
+                "Only integers",
+                "Only true/false",
+                "Images"
+            ],
+            c: 0,
+            h: "Think about names and sentences.",
+            e: "String is used to represent text."
+        },
+
+        {
+            q: "Which value is a valid boolean?",
+            a: [
+                "true",
+                "yes",
+                "1",
+                "on"
+            ],
+            c: 0,
+            h: "Java uses two lowercase logical literals.",
+            e: "true is one of Java's two boolean literals."
+        },
+
+        {
+            q: "What does + do with two integers?",
+            a: [
+                "Adds them",
+                "Deletes them",
+                "Compares them",
+                "Converts them"
+            ],
+            c: 0,
+            h: "It is the arithmetic addition operator.",
+            e: "The + operator adds numeric values."
+        }
+
+    ]
+},
+
+{
+    title: "Level 2 - Loop Goblin",
+    description: "Conditions and loops",
+    icon: "👹",
+    boss: "👹",
+    bossName: "Loop Goblin",
+    questions: [
+
+        {
+            q: "Which keyword checks a condition?",
+            a: ["if", "check", "when", "condition"],
+            c: 0,
+            h: "It is one of Java's decision-making keywords.",
+            e: "if executes code when a condition is true."
+        },
+
+        {
+            q: "Which loop is commonly used when you know the number of repetitions?",
+            a: ["for", "repeat", "loop", "again"],
+            c: 0,
+            h: "It contains initialization, condition and update sections.",
+            e: "A for loop is commonly used for counted repetition."
+        },
+
+        {
+            q: "What does while do?",
+            a: [
+                "Repeats while a condition is true",
+                "Creates a class",
+                "Prints text",
+                "Stops the program"
+            ],
+            c: 0,
+            h: "Look at the word while.",
+            e: "A while loop repeats while its condition remains true."
+        },
+
+        {
+            q: "Which operator means NOT equal?",
+            a: ["!=", "==", "=", "<>"],
+            c: 0,
+            h: "It starts with an exclamation mark.",
+            e: "!= checks whether two values are different."
+        },
+
+        {
+            q: "Which operator means AND?",
+            a: ["&&", "||", "and", "&|"],
+            c: 0,
+            h: "Java uses two ampersands.",
+            e: "&& performs logical AND."
+        },
+
+        {
+            q: "Which operator means OR?",
+            a: ["||", "&&", "or", "|&"],
+            c: 0,
+            h: "Java uses two vertical bars.",
+            e: "|| performs logical OR."
+        },
+
+        {
+            q: "What does break do inside a loop?",
+            a: [
+                "Stops the loop",
+                "Restarts the loop",
+                "Creates a variable",
+                "Prints the loop"
+            ],
+            c: 0,
+            h: "Think about breaking out.",
+            e: "break exits the loop immediately."
+        },
+
+        {
+            q: "What does continue do?",
+            a: [
+                "Skips to the next iteration",
+                "Ends the program",
+                "Creates a loop",
+                "Deletes the loop"
+            ],
+            c: 0,
+            h: "It does not completely stop the loop.",
+            e: "continue skips the current iteration and proceeds to the next."
+        },
+
+        {
+            q: "Which keyword provides an alternative condition?",
+            a: ["else", "other", "otherwise", "alternative"],
+            c: 0,
+            h: "It commonly follows an if block.",
+            e: "else executes when the preceding if condition is false."
+        },
+
+        {
+            q: "How many times does for(int i=0;i<3;i++) run?",
+            a: ["3", "2", "4", "1"],
+            c: 0,
+            h: "The values are 0, 1 and 2.",
+            e: "The loop runs for i = 0, 1 and 2, giving three iterations."
+        }
+
+    ]
+},
+
+{
+    title: "Level 3 - Method Ninja",
+    description: "Methods, parameters and return values",
+    icon: "🥷",
+    boss: "🥷",
+    bossName: "Method Ninja",
+    questions: [
+
+        {
+            q: "Which keyword defines a method that returns nothing?",
+            a: ["void", "empty", "null", "none"],
+            c: 0,
+            h: "It is a Java return type.",
+            e: "void means the method does not return a value."
+        },
+
+        {
+            q: "What is a parameter?",
+            a: [
+                "A value received by a method",
+                "A class name",
+                "A loop",
+                "An error"
+            ],
+            c: 0,
+            h: "It appears inside the method declaration.",
+            e: "A parameter is a variable declared in a method's parameter list."
+        },
+
+        {
+            q: "Which keyword returns a value?",
+            a: ["return", "send", "give", "output"],
+            c: 0,
+            h: "It literally describes what the method does with its result.",
+            e: "return sends a value back from a method."
+        },
+
+        {
+            q: "What is a method used for?",
+            a: [
+                "Organizing reusable code",
+                "Only storing numbers",
+                "Creating comments",
+                "Deleting classes"
+            ],
+            c: 0,
+            h: "Think reusable behavior.",
+            e: "Methods group code into reusable behavior."
+        },
+
+        {
+            q: "Which is a method call?",
+            a: [
+                "add(5, 3);",
+                "method add;",
+                "call.add;",
+                "add method;"
+            ],
+            c: 0,
+            h: "A method call uses parentheses.",
+            e: "add(5, 3) calls the method named add with two arguments."
+        },
+
+        {
+            q: "What does a return type describe?",
+            a: [
+                "The type of value returned",
+                "The method's name",
+                "The parameter count only",
+                "The class size"
+            ],
+            c: 0,
+            h: "Look at the word return.",
+            e: "The return type specifies what type of value a method returns."
+        },
+
+        {
+            q: "Which keyword can make a method belong to the class rather than an object?",
+            a: ["static", "class", "global", "shared"],
+            c: 0,
+            h: "It is commonly written before the return type.",
+            e: "static makes a method a class-level member."
+        },
+
+        {
+            q: "Can a method have multiple parameters?",
+            a: ["Yes", "No", "Only two", "Only one"],
+            c: 0,
+            h: "Methods can accept more than one input.",
+            e: "A Java method can have multiple parameters."
+        },
+
+        {
+            q: "What are arguments?",
+            a: [
+                "Values passed to a method",
+                "Class names",
+                "Loops",
+                "Errors"
+            ],
+            c: 0,
+            h: "Arguments are supplied when calling the method.",
+            e: "Arguments are the actual values passed into method parameters."
+        },
+
+        {
+            q: "Which symbol surrounds method parameters?",
+            a: ["()", "[]", "{}", "<>"],
+            c: 0,
+            h: "You see these immediately after the method name.",
+            e: "Parentheses contain a method's parameter list."
+        }
+
+    ]
+},
+
+{
+    title: "Level 4 - Array Arena",
+    description: "Arrays and collections",
+    icon: "⚔️",
+    boss: "🐍",
+    bossName: "Array Snake",
+    questions: [
+
+        {
+            q: "What is the index of the first array element?",
+            a: ["0", "1", "-1", "first"],
+            c: 0,
+            h: "Java arrays use zero-based indexing.",
+            e: "The first element of a Java array has index 0."
+        },
+
+        {
+            q: "Which brackets create an array type?",
+            a: ["[]", "()", "{}", "<>"],
+            c: 0,
+            h: "They look like a small box.",
+            e: "Square brackets are used in Java array declarations."
+        },
+
+        {
+            q: "Which keyword creates an array object?",
+            a: ["new", "array", "create", "make"],
+            c: 0,
+            h: "It is also used when creating other objects.",
+            e: "new creates the array object."
+        },
+
+        {
+            q: "Which property gives an array's size?",
+            a: ["length", "size()", "count", "total"],
+            c: 0,
+            h: "It is a property rather than a method.",
+            e: "Java arrays have a length field."
+        },
+
+        {
+            q: "Which collection can grow dynamically?",
+            a: [
+                "ArrayList",
+                "FixedArray",
+                "StaticArray",
+                "SimpleList"
+            ],
+            c: 0,
+            h: "Its name contains Array.",
+            e: "ArrayList is a resizable collection."
+        },
+
+        {
+            q: "Which method adds an element to an ArrayList?",
+            a: ["add()", "push()", "insert()", "put()"],
+            c: 0,
+            h: "Think of adding something to a list.",
+            e: "ArrayList uses add() to add elements."
+        },
+
+        {
+            q: "Which method gets an ArrayList element by index?",
+            a: ["get()", "find()", "take()", "read()"],
+            c: 0,
+            h: "It is a very short method name.",
+            e: "get(index) retrieves an element from an ArrayList."
+        },
+
+        {
+            q: "Can an array directly change its length after creation?",
+            a: ["No", "Yes", "Only with int", "Only with String"],
+            c: 0,
+            h: "Think about fixed-size arrays.",
+            e: "A Java array has a fixed length after creation."
+        },
+
+        {
+            q: "Which type can store many int values?",
+            a: [
+                "int[]",
+                "int()",
+                "ints{}",
+                "integer[]"
+            ],
+            c: 0,
+            h: "Combine the primitive type with array brackets.",
+            e: "int[] represents an array of integers."
+        },
+
+        {
+            q: "If an array has length 5, what is its last index?",
+            a: ["4", "5", "6", "3"],
+            c: 0,
+            h: "Start at zero and count five positions.",
+            e: "A length-5 array has indexes 0 through 4."
+        }
+
+    ]
+},
+
+{
+    title: "Level 5 - OOP Castle",
+    description: "Classes, objects and inheritance",
+    icon: "🏰",
+    boss: "🐲",
+    bossName: "OOP Dragon",
+    questions: [
+
+        {
+            q: "What is a class?",
+            a: [
+                "A blueprint for objects",
+                "A loop",
+                "A variable only",
+                "An exception"
+            ],
+            c: 0,
+            h: "Think about a blueprint used to create things.",
+            e: "A class defines the structure and behavior of objects."
+        },
+
+        {
+            q: "What is an object?",
+            a: [
+                "An instance of a class",
+                "A Java keyword",
+                "A loop",
+                "A package"
+            ],
+            c: 0,
+            h: "Objects are created from classes.",
+            e: "An object is an instance of a class."
+        },
+
+        {
+            q: "Which keyword creates an object?",
+            a: ["new", "object", "create", "instance"],
+            c: 0,
+            h: "You have seen this keyword when creating arrays too.",
+            e: "new creates an object instance."
+        },
+
+        {
+            q: "What is a constructor?",
+            a: [
+                "A special method used when creating objects",
+                "A loop",
+                "A variable",
+                "An interface only"
+            ],
+            c: 0,
+            h: "It runs during object creation.",
+            e: "A constructor initializes an object when it is created."
+        },
+
+        {
+            q: "Which keyword represents inheritance?",
+            a: ["extends", "inherits", "parent", "superclass"],
+            c: 0,
+            h: "Example: class Dog ___ Animal.",
+            e: "extends declares class inheritance."
+        },
+
+        {
+            q: "Which keyword refers to the current object?",
+            a: ["this", "self", "current", "object"],
+            c: 0,
+            h: "Java uses a short four-letter keyword.",
+            e: "this refers to the current object."
+        },
+
+        {
+            q: "Which keyword refers to a parent class?",
+            a: ["super", "parent", "base", "extends"],
+            c: 0,
+            h: "It is commonly used with constructors and inherited methods.",
+            e: "super refers to the superclass portion of an object."
+        },
+
+        {
+            q: "What is encapsulation?",
+            a: [
+                "Bundling data and methods together",
+                "Repeating a loop",
+                "Printing text",
+                "Creating arrays"
+            ],
+            c: 0,
+            h: "It is one of the core OOP ideas.",
+            e: "Encapsulation combines data with the methods that operate on it."
+        },
+
+        {
+            q: "Which access modifier gives the most restricted direct access?",
+            a: ["private", "public", "protected", "global"],
+            c: 0,
+            h: "It means accessible only within its declaring class.",
+            e: "private restricts direct access to the declaring class."
+        },
+
+        {
+            q: "Which access modifier allows broad access?",
+            a: ["public", "private", "protected", "hidden"],
+            c: 0,
+            h: "Think of the opposite of private.",
+            e: "public members can be accessed broadly subject to Java's access rules."
+        }
+
+    ]
+},
+
+{
+    title: "Level 6 - Exception Volcano",
+    description: "Errors and exception handling",
+    icon: "🌋",
+    boss: "🔥",
+    bossName: "Exception Demon",
+    questions: [
+
+        {
+            q: "Which keyword begins exception handling code?",
+            a: ["try", "catch", "error", "handle"],
+            c: 0,
+            h: "The risky code goes inside this block.",
+            e: "try contains code that may throw an exception."
+        },
+
+        {
+            q: "Which block handles an exception?",
+            a: ["catch", "handle", "error", "except"],
+            c: 0,
+            h: "It comes after try.",
+            e: "catch handles exceptions thrown from the associated try block."
+        },
+
+        {
+            q: "Which block can execute whether an exception occurs or not?",
+            a: ["finally", "always", "end", "last"],
+            c: 0,
+            h: "The keyword sounds like something that happens at the end.",
+            e: "finally normally executes after try/catch processing."
+        },
+
+        {
+            q: "What type of problem is NullPointerException related to?",
+            a: [
+                "Using a null reference",
+                "A full hard drive",
+                "A slow loop",
+                "A missing semicolon only"
+            ],
+            c: 0,
+            h: "Look at the word Null.",
+            e: "NullPointerException can occur when code uses a null reference where an object is required."
+        },
+
+        {
+            q: "Which keyword explicitly throws an exception?",
+            a: ["throw", "throws", "error", "raise"],
+            c: 0,
+            h: "It is used with an exception object.",
+            e: "throw explicitly throws an exception."
+        },
+
+        {
+            q: "Which keyword declares exceptions a method may throw?",
+            a: ["throws", "throw", "exception", "errors"],
+            c: 0,
+            h: "It appears in a method declaration.",
+            e: "throws declares exceptions that a method can propagate."
+        },
+
+        {
+            q: "Is Exception a class in Java?",
+            a: ["Yes", "No", "Only in old Java", "Only for errors"],
+            c: 0,
+            h: "Java's exception hierarchy contains a class with this name.",
+            e: "Exception is a class in Java's throwable hierarchy."
+        },
+
+        {
+            q: "What happens if an uncaught exception reaches the JVM?",
+            a: [
+                "The current program flow terminates with an error",
+                "The JVM automatically fixes the bug",
+                "The exception becomes a loop",
+                "The code is compiled again"
+            ],
+            c: 0,
+            h: "Think about what happens when nothing handles an exception.",
+            e: "An uncaught exception terminates the affected thread, commonly ending a simple program."
+        },
+
+        {
+            q: "Which exception commonly occurs from invalid integer division by zero?",
+            a: [
+                "ArithmeticException",
+                "MathException",
+                "DivideError",
+                "ZeroException"
+            ],
+            c: 0,
+            h: "Java has an exception specifically for arithmetic problems.",
+            e: "Integer division by zero can throw ArithmeticException."
+        },
+
+        {
+            q: "What is an exception?",
+            a: [
+                "An event that disrupts normal program execution",
+                "A type of loop",
+                "A variable type only",
+                "A package manager"
+            ],
+            c: 0,
+            h: "Think about something unusual happening during execution.",
+            e: "An exception represents an abnormal condition that can disrupt normal execution."
+        }
+
+    ]
+},
+
+{
+    title: "Level 7 - Java Master",
+    description: "Mixed Java final boss",
+    icon: "👑",
+    boss: "😈",
+    bossName: "JAVA MASTER BOSS",
+    questions: [
+
+        {
+            q: "Which component executes Java bytecode?",
+            a: [
+                "JVM",
+                "JDK",
+                "JRE file",
+                "JavaScript engine"
+            ],
+            c: 0,
+            h: "Think about the virtual machine in Java.",
+            e: "The Java Virtual Machine executes Java bytecode."
+        },
+
+        {
+            q: "Which keyword prevents a variable from being reassigned?",
+            a: ["final", "fixed", "constant", "lock"],
+            c: 0,
+            h: "Java uses this keyword for values that cannot be reassigned.",
+            e: "final prevents a variable from being reassigned after initialization."
+        },
+
+        {
+            q: "Which collection stores key-value pairs?",
+            a: [
+                "HashMap",
+                "ArrayList",
+                "HashSet",
+                "LinkedList"
+            ],
+            c: 0,
+            h: "Think of a map connecting one thing to another.",
+            e: "HashMap stores mappings between keys and values."
+        },
+
+        {
+            q: "Which keyword is used to define an interface?",
+            a: ["interface", "implements", "abstract", "contract"],
+            c: 0,
+            h: "The keyword has exactly the same meaning as the Java concept.",
+            e: "interface declares a Java interface."
+        },
+
+        {
+            q: "Which keyword indicates that a class uses an interface?",
+            a: ["implements", "extends", "uses", "inherits"],
+            c: 0,
+            h: "Classes extend classes but use a different keyword for interfaces.",
+            e: "implements declares that a class implements an interface."
+        },
+
+        {
+            q: "What does method overloading mean?",
+            a: [
+                "Same method name with different parameter lists",
+                "Replacing a class",
+                "Calling a method twice",
+                "Making a method private"
+            ],
+            c: 0,
+            h: "Think about multiple versions of a method with the same name.",
+            e: "Overloaded methods share a name but have different parameter lists."
+        },
+
+        {
+            q: "What does method overriding involve?",
+            a: [
+                "A subclass providing its own implementation of an inherited method",
+                "Creating two variables",
+                "Calling two loops",
+                "Changing a package"
+            ],
+            c: 0,
+            h: "Think about inheritance and changing inherited behavior.",
+            e: "Overriding allows a subclass to provide its own implementation of an inherited method."
+        },
+
+        {
+            q: "Which keyword prevents a class from being extended?",
+            a: ["final", "private", "sealedOnly", "stop"],
+            c: 0,
+            h: "The same keyword can also prevent reassignment of variables.",
+            e: "A final class cannot be extended."
+        },
+
+        {
+            q: "Which type represents a sequence of characters in Java?",
+            a: ["String", "CharSequenceOnly", "Text", "Characters"],
+            c: 0,
+            h: "You use it constantly when working with text.",
+            e: "String represents a sequence of characters."
+        },
+
+        {
+            q: "What is Java primarily known as?",
+            a: [
+                "An object-oriented programming language",
+                "A database",
+                "An operating system",
+                "A web browser"
+            ],
+            c: 0,
+            h: "Think about what programmers use Java to create.",
+            e: "Java is a general-purpose programming language with strong object-oriented features."
+        }
+
+    ]
+}
+
+];
+
+
+/* =========================================================
+   GAME VARIABLES
+========================================================= */
+
+let currentLevel = 0;
+
+let currentQuestion = 0;
+
+let score =
+    Number(localStorage.getItem("javaScore")) || 0;
+
+let xp =
+    Number(localStorage.getItem("javaXP")) || 0;
+
+let coins =
+    Number(localStorage.getItem("javaCoins")) || 0;
+
+let unlocked =
+    Number(localStorage.getItem("javaUnlocked")) || 1;
+
+let completed =
+    JSON.parse(
+        localStorage.getItem("javaCompleted") || "[]"
+    );
+
+let lives = 3;
+
+let bossHP = 100;
+
+let combo = 0;
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const levelScreen =
+    document.getElementById("levelScreen");
+
+const gameScreen =
+    document.getElementById("gameScreen");
+
+const resultScreen =
+    document.getElementById("resultScreen");
+
+const levelGrid =
+    document.getElementById("levelGrid");
+
+
+/* =========================================================
+   UPDATE STATS
+========================================================= */
+
+function updateStats() {
+
+    document.getElementById("score").textContent =
+        score;
+
+    document.getElementById("xp").textContent =
+        xp;
+
+    document.getElementById("coins").textContent =
+        coins;
+
+    document.getElementById("level").textContent =
+        Math.floor(xp / 100) + 1;
+
+    localStorage.setItem(
+        "javaScore",
+        score
+    );
+
+    localStorage.setItem(
+        "javaXP",
+        xp
+    );
+
+    localStorage.setItem(
+        "javaCoins",
+        coins
+    );
+}
+
+
+/* =========================================================
+   CREATE LEVEL MAP
+========================================================= */
+
+function renderLevels() {
+
+    levelGrid.innerHTML = "";
+
+    levels.forEach((level, index) => {
+
+        const card =
+            document.createElement("div");
+
+        const isLocked =
+            index + 1 > unlocked;
+
+        const isCompleted =
+            completed.includes(index);
+
+        card.className =
+            "level-card " +
+            (isLocked ? "locked" : "");
+
+        card.innerHTML = `
+
+            ${
+                isCompleted
+                ? '<div class="completed">✅</div>'
+                : ''
+            }
+
+            ${
+                isLocked
+                ? '<div class="lock">🔒</div>'
+                : ''
+            }
+
+            <div class="icon">
+                ${level.icon}
+            </div>
+
+            <h3>
+                ${level.title}
+            </h3>
+
+            <p>
+                ${level.description}
+            </p>
+
+        `;
+
+        if (!isLocked) {
+
+            card.onclick =
+                () => startLevel(index);
+
+        }
+
+        levelGrid.appendChild(card);
+
+    });
+}
+
+
+/* =========================================================
+   SHOW LEVELS
+========================================================= */
+
+function showLevels() {
+
+    levelScreen.classList.add("active");
+
+    gameScreen.classList.remove("active");
+
+    resultScreen.classList.remove("active");
+
+    renderLevels();
+
+    updateStats();
+}
+
+
+/* =========================================================
+   START LEVEL
+========================================================= */
+
+function startLevel(index) {
+
+    currentLevel =
+        index;
+
+    currentQuestion =
+        0;
+
+    lives =
+        3;
+
+    bossHP =
+        100;
+
+    combo =
+        0;
+
+    const level =
+        levels[currentLevel];
+
+    document.getElementById(
+        "levelTitle"
+    ).textContent =
+        level.title;
+
+    document.getElementById(
+        "levelDescription"
+    ).textContent =
+        level.description;
+
+    document.getElementById(
+        "bossEmoji"
+    ).textContent =
+        level.boss;
+
+    document.getElementById(
+        "bossName"
+    ).textContent =
+        level.bossName;
+
+    document.getElementById(
+        "playerEmoji"
+    ).textContent =
+        "🧙‍♂️";
+
+    levelScreen.classList.remove("active");
+
+    resultScreen.classList.remove("active");
+
+    gameScreen.classList.add("active");
+
+    loadQuestion();
+
+    updateGameUI();
+}
+
+
+/* =========================================================
+   LOAD QUESTION
+========================================================= */
+
+function loadQuestion() {
+
+    const level =
+        levels[currentLevel];
+
+    const data =
+        level.questions[currentQuestion];
+
+    if (!data) {
+
+        finishLevel();
+
+        return;
+
+    }
+
+    document.getElementById(
+        "questionNumber"
+    ).textContent =
+        `Question ${
+            currentQuestion + 1
+        } / ${
+            level.questions.length
+        }`;
+
+    document.getElementById(
+        "question"
+    ).textContent =
+        data.q;
+
+    const answers =
+        document.getElementById(
+            "answers"
+        );
+
+    answers.innerHTML = "";
+
+    document.getElementById(
+        "message"
+    ).textContent = "";
+
+    document.getElementById(
+        "combo"
+    ).textContent = "";
+
+    document.getElementById(
+        "hint"
+    ).style.display =
+        "none";
+
+    data.a.forEach(
+        (answer, index) => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.className =
+                "answer";
+
+            button.textContent =
+                answer;
+
+            button.onclick =
+                () =>
+                    answerQuestion(
+                        index,
+                        button
+                    );
+
+            answers.appendChild(
+                button
+            );
+
+        }
+    );
+
+    const progress =
+        (
+            currentQuestion /
+            level.questions.length
+        ) * 100;
+
+    document.getElementById(
+        "progressBar"
+    ).style.width =
+        progress + "%";
+}
+
+
+/* =========================================================
+   ANSWER
+========================================================= */
+
+function answerQuestion(
+    selected,
+    button
+) {
+
+    const level =
+        levels[currentLevel];
+
+    const data =
+        level.questions[currentQuestion];
+
+    const buttons =
+        document.querySelectorAll(
+            ".answer"
+        );
+
+    buttons.forEach(
+        btn =>
+            btn.disabled = true
+    );
+
+
+    /* ======================
+       CORRECT
+    ====================== */
+
+    if (
+        selected ===
+        data.c
+    ) {
+
+        button.classList.add(
+            "correct"
+        );
+
+        combo++;
+
+        const damage =
+            18 + combo * 3;
+
+        bossHP =
+            Math.max(
+                0,
+                bossHP - damage
+            );
+
+        const earnedScore =
+            100 * combo;
+
+        score +=
+            earnedScore;
+
+        xp +=
+            20;
+
+        coins +=
+            5;
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            `🔥 CRITICAL HIT! -${damage} HP`;
+
+        document.getElementById(
+            "combo"
+        ).textContent =
+            combo >= 3
+            ? `🔥 ${combo}x COMBO! JAVA POWER!`
+            : "";
+
+        showHint(
+            data.e,
+            data.h
+        );
+
+        animateAttack();
+
+        createParticles("💥");
+
+    }
+
+
+    /* ======================
+       WRONG
+    ====================== */
+
+    else {
+
+        button.classList.add(
+            "wrong"
+        );
+
+        buttons[
+            data.c
+        ].classList.add(
+            "correct"
+        );
+
+        combo = 0;
+
+        lives--;
+
+        bossHP =
+            Math.min(
+                100,
+                bossHP + 5
+            );
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "😂 WRONG! The boss bonked you!";
+
+        showHint(
+            data.e,
+            data.h
+        );
+
+        animateHurt();
+
+        createParticles("💀");
+
+    }
+
+    updateGameUI();
+
+
+    /* ======================
+       DEATH
+    ====================== */
+
+    if (
+        lives <= 0
+    ) {
+
+        setTimeout(
+            () => loseLevel(),
+            1600
+        );
+
+        return;
+
+    }
+
+
+    /* ======================
+       BOSS DEFEATED
+    ====================== */
+
+    if (
+        bossHP <= 0
+    ) {
+
+        setTimeout(
+            () => finishLevel(),
+            1200
+        );
+
+        return;
+
+    }
+
+
+    setTimeout(
+        () => {
+
+            currentQuestion++;
+
+            loadQuestion();
+
+        },
+        1800
+    );
+
+}
+
+
+/* =========================================================
+   HINT
+========================================================= */
+
+function showHint(
+    explanation,
+    hint
+) {
+
+    const element =
+        document.getElementById(
+            "hint"
+        );
+
+    element.textContent =
+        `💡 ${explanation}\n\n🔎 Hint: ${hint}`;
+
+    element.style.display =
+        "block";
+}
+
+
+/* =========================================================
+   GAME UI
+========================================================= */
+
+function updateGameUI() {
+
+    document.getElementById(
+        "playerHealth"
+    ).style.width =
+        (
+            lives / 3 * 100
+        ) + "%";
+
+    document.getElementById(
+        "bossHealth"
+    ).style.width =
+        bossHP + "%";
+
+    document.getElementById(
+        "playerHP"
+    ).textContent =
+        `❤️ ${lives} / 3 Lives`;
+
+    document.getElementById(
+        "bossHP"
+    ).textContent =
+        `👾 ${bossHP} / 100 HP`;
+
+    updateStats();
+
+}
+
+
+/* =========================================================
+   FINISH LEVEL
+========================================================= */
+
+function finishLevel() {
+
+    const level =
+        levels[currentLevel];
+
+    if (
+        !completed.includes(
+            currentLevel
+        )
+    ) {
+
+        completed.push(
+            currentLevel
+        );
+
+    }
+
+    /* Unlock next level */
+
+    if (
+        unlocked <
+        currentLevel + 2
+    ) {
+
+        unlocked =
+            Math.min(
+                levels.length,
+                currentLevel + 2
+            );
+
+    }
+
+    localStorage.setItem(
+        "javaUnlocked",
+        unlocked
+    );
+
+    localStorage.setItem(
+        "javaCompleted",
+        JSON.stringify(
+            completed
+        )
+    );
+
+
+    /* Final boss */
+
+    if (
+        currentLevel ===
+        levels.length - 1
+    ) {
+
+        document.getElementById(
+            "resultEmoji"
+        ).textContent =
+            "👑";
+
+        document.getElementById(
+            "resultTitle"
+        ).textContent =
+            "JAVA MASTER!";
+
+        document.getElementById(
+            "resultText"
+        ).textContent =
+            `🏆 You defeated every Java boss!\n\n` +
+            `Score: ${score}\n` +
+            `XP: ${xp}\n` +
+            `Coins: ${coins}`;
+
+        gameScreen.classList.remove(
+            "active"
+        );
+
+        resultScreen.classList.add(
+            "active"
+        );
+
+        createParticles("👑");
+        createParticles("☕");
+        createParticles("🏆");
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "resultEmoji"
+    ).textContent =
+        "🏆";
+
+    document.getElementById(
+        "resultTitle"
+    ).textContent =
+        `${level.title} Complete!`;
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        `🎉 Boss defeated!\n\n` +
+        `+XP earned\n` +
+        `+Coins earned\n\n` +
+        `Next level unlocked! 🔓`;
+
+    gameScreen.classList.remove(
+        "active"
+    );
+
+    resultScreen.classList.add(
+        "active"
+    );
+
+    createParticles("🎉");
+    createParticles("⭐");
+}
+
+
+/* =========================================================
+   LOSE LEVEL
+========================================================= */
+
+function loseLevel() {
+
+    document.getElementById(
+        "resultEmoji"
+    ).textContent =
+        "💀";
+
+    document.getElementById(
+        "resultTitle"
+    ).textContent =
+        "BUG ATTACKED!";
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        `😂 The boss defeated you!\n\n` +
+        `Don't worry — programmers fight bugs every day.`;
+
+    gameScreen.classList.remove(
+        "active"
+    );
+
+    resultScreen.classList.add(
+        "active"
+    );
+
+}
+
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+function animateAttack() {
+
+    const player =
+        document.getElementById(
+            "playerEmoji"
+        );
+
+    const boss =
+        document.getElementById(
+            "bossEmoji"
+        );
+
+    player.classList.add(
+        "attack"
+    );
+
+    boss.classList.add(
+        "hurt"
+    );
+
+    setTimeout(() => {
+
+        player.classList.remove(
+            "attack"
+        );
+
+        boss.classList.remove(
+            "hurt"
+        );
+
+    }, 500);
+
+}
+
+
+function animateHurt() {
+
+    const player =
+        document.getElementById(
+            "playerEmoji"
+        );
+
+    player.classList.add(
+        "hurt"
+    );
+
+    setTimeout(() => {
+
+        player.classList.remove(
+            "hurt"
+        );
+
+    }, 500);
+
+}
+
+
+/* =========================================================
+   PARTICLES
+========================================================= */
+
+function createParticles(
+    emoji
+) {
+
+    for (
+        let i = 0;
+        i < 6;
+        i++
+    ) {
+
+        const particle =
+            document.createElement(
+                "div"
+            );
+
+        particle.className =
+            "particle";
+
+        particle.textContent =
+            emoji;
+
+        particle.style.left =
+            (
+                Math.random() * 90
+                + 5
+            ) + "%";
+
+        particle.style.top =
+            (
+                Math.random() * 60
+                + 20
+            ) + "%";
+
+        particle.style.animationDelay =
+            (
+                Math.random() * .3
+            ) + "s";
+
+        document.body.appendChild(
+            particle
+        );
+
+        setTimeout(
+            () =>
+                particle.remove(),
+            1300
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   RESET GAME
+========================================================= */
+
+function resetGame() {
+
+    if (
+        !confirm(
+            "Reset all Java Quest progress?"
+        )
+    ) {
+        return;
+    }
+
+    localStorage.removeItem(
+        "javaScore"
+    );
+
+    localStorage.removeItem(
+        "javaXP"
+    );
+
+    localStorage.removeItem(
+        "javaCoins"
+    );
+
+    localStorage.removeItem(
+        "javaUnlocked"
+    );
+
+    localStorage.removeItem(
+        "javaCompleted"
+    );
+
+    location.reload();
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+updateStats();
+
+renderLevels();
+
+</script>
+
+</body>
+</html>
